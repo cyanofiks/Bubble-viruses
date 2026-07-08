@@ -35,18 +35,27 @@ function updateUI(dt){
 
 function drawUI(ctx){
 
-    drawTopBar(ctx);
-    drawEnergy(ctx);
-    drawBottomInfo(ctx);
+    const portrait = canvas.height > canvas.width;
+
+    drawTopBar(ctx, portrait);
+
+    if(!portrait){
+        drawEnergy(ctx);
+    }
+
+    drawBottomInfo(ctx, portrait);
     if(GAME.paused) showGameOver(ctx);
 
 }
 
 // ----------------------------------------------------
 
-function drawTopBar(ctx){
+function drawTopBar(ctx, portrait){
 
     ctx.save();
+
+    const barHeight = portrait ? 34 : 70;
+    const scale=Math.min(canvas.width,canvas.height)/900;
 
     ctx.fillStyle="rgba(0,0,0,.30)";
 
@@ -54,17 +63,13 @@ function drawTopBar(ctx){
         0,
         0,
         canvas.width,
-        70
+        barHeight
     );
 
     ctx.fillStyle="#ffffff";
-
-    const scale=Math.min(canvas.width,canvas.height)/900;
-    ctx.font=`bold ${Math.max(18,26*scale)}px Arial`;
+    ctx.font=`bold ${Math.max(12,18*scale)}px Arial`;
 
     ctx.textBaseline="middle";
-
-    // Lives
 
     let hearts="";
 
@@ -74,31 +79,40 @@ function drawTopBar(ctx){
 
     }
 
+    ctx.textAlign="left";
     ctx.fillText(
         hearts,
-        20*scale,
-        35*scale
+        12*scale,
+        barHeight/2
     );
-
-    // Wave
 
     ctx.textAlign="center";
-
     ctx.fillText(
-        "Level "+GAME.level+"  Wave "+GAME.wave,
+        "L"+GAME.level+" • W"+GAME.wave,
         canvas.width/2,
-        35
+        barHeight/2
     );
-
-    // Virusi
 
     ctx.textAlign="right";
-
     ctx.fillText(
         "☣ "+GAME.viruses,
-        canvas.width-20*scale,
-        35*scale
+        canvas.width-12*scale,
+        barHeight/2
     );
+
+    if(portrait){
+        const energyX = 12*scale;
+        const energyY = barHeight - 8;
+        const energyWidth = Math.max(78, canvas.width * 0.24);
+        const energyHeight = 3;
+        const percent = GAME.energy/100;
+
+        ctx.fillStyle="rgba(255,255,255,.18)";
+        ctx.fillRect(energyX, energyY, energyWidth, energyHeight);
+
+        ctx.fillStyle="#2cff6d";
+        ctx.fillRect(energyX, energyY, energyWidth * percent, energyHeight);
+    }
 
     ctx.restore();
 
@@ -194,9 +208,12 @@ function drawEnergy(ctx){
 
 // ----------------------------------------------------
 
-function drawBottomInfo(ctx){
+function drawBottomInfo(ctx, portrait){
 
     ctx.save();
+
+    const barHeight = portrait ? 26 : 70;
+    const y = canvas.height - barHeight;
 
     ctx.fillStyle="rgba(0,0,0,.35)";
 
@@ -204,17 +221,17 @@ function drawBottomInfo(ctx){
 
         0,
 
-        canvas.height-70,
+        y,
 
         canvas.width,
 
-        70
+        barHeight
 
     );
 
     ctx.fillStyle="#ffffff";
 
-    ctx.font="20px Arial";
+    ctx.font= portrait ? "13px Arial" : "20px Arial";
 
     ctx.textBaseline="middle";
 
@@ -224,9 +241,9 @@ function drawBottomInfo(ctx){
 
         "🛡 "+GAME.protected,
 
-        20,
+        12,
 
-        canvas.height-35
+        y + barHeight/2
 
     );
 
@@ -238,7 +255,7 @@ function drawBottomInfo(ctx){
 
         canvas.width/2,
 
-        canvas.height-35
+        y + barHeight/2
 
     );
 
@@ -248,9 +265,9 @@ function drawBottomInfo(ctx){
 
         "Score "+GAME.score,
 
-        canvas.width-20,
+        canvas.width-12,
 
-        canvas.height-35
+        y + barHeight/2
 
     );
 

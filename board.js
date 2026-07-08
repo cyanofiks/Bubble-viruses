@@ -246,31 +246,25 @@ class Board {
 
     this.bubbles = [];
 
-    const sidePadding = 0;
     const portrait = height > width;
-    const topHud = portrait ? 90 : 110;
-    const bottomHud = portrait ? 80 : 90;
+    const sidePadding = portrait ? 0 : width * 0.01;
+    const topHud = portrait ? 34 : 74;
+    const bottomHud = portrait ? 30 : 64;
 
     const usableWidth = width - sidePadding * 2;
     const usableHeight = height - topHud - bottomHud;
 
-    if(portrait){
-        this.cols = 8;
-        this.rows = 22;
-    }else{
-        this.cols = 32;
-        this.rows = 18;
-    }
+    this.cols = portrait ? 16 : 32;
 
-    this.cell = Math.min(
-        usableWidth / this.cols,
-        usableHeight / this.rows
-    );
+    const widthBasedCell = usableWidth / this.cols;
+    const targetRows = portrait ? Math.max(10, Math.floor(usableHeight / (usableWidth / this.cols))) : 12;
+    this.cell = portrait ? Math.max(12, Math.min(widthBasedCell, usableHeight / targetRows)) : Math.min(widthBasedCell, usableHeight / targetRows);
+    this.rows = portrait ? Math.max(10, Math.floor(usableHeight / this.cell)) : 12;
 
-    const radius = this.cell * 0.49;
+    const radius = this.cell * 0.46;
 
     const offsetX = (width - this.cols * this.cell) / 2;
-    const offsetY = topHud + (usableHeight - this.rows * this.cell) / 2;
+    const offsetY = topHud + this.cell * 0.2;
 
     for (let row = 0; row < this.rows; row++) {
 
@@ -346,7 +340,9 @@ class Board {
                         dy * dy
                     );
 
-               if (dist <= bubble.radius * 1.7) {
+               const touchScale = (canvas.height > canvas.width) ? 1.32 : 1.16;
+
+               if (dist <= bubble.radius * touchScale) {
 
                     return bubble;
 
