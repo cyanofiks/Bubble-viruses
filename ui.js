@@ -37,14 +37,61 @@ function drawUI(ctx){
 
     const portrait = canvas.height > canvas.width;
 
-    drawTopBar(ctx, portrait);
+    if(GAME.bossStage){
+        drawBossHud(ctx, portrait);
+    }else{
+        drawTopBar(ctx, portrait);
 
-    if(!portrait){
-        drawEnergy(ctx);
+        if(!portrait){
+            drawEnergy(ctx);
+        }
     }
 
     drawBottomInfo(ctx, portrait);
     if(GAME.paused) showGameOver(ctx);
+
+}
+
+function drawBossHud(ctx, portrait){
+
+    ctx.save();
+
+    const barHeight = portrait ? 54 : 72;
+    const scale = Math.min(canvas.width, canvas.height) / 900;
+    const barWidth = Math.max(220, canvas.width * 0.82);
+    const x = (canvas.width - barWidth) / 2;
+    const y = 10 * scale;
+    const percent = clamp(GAME.bossInfection / 100, 0, 1);
+
+    ctx.fillStyle = "rgba(0,0,0,.35)";
+    ctx.fillRect(0, 0, canvas.width, barHeight + 20);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `bold ${18 * scale}px Arial`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    ctx.fillText("☠ Boss Infection", canvas.width / 2, 10 * scale);
+
+    ctx.fillStyle = "rgba(255,255,255,.85)";
+    ctx.font = `bold ${12 * scale}px Arial`;
+    ctx.textAlign = "center";
+    ctx.fillText(GAME.bossMessage || "Protect the ring around the boss", canvas.width / 2, 34 * scale);
+
+    ctx.fillStyle = "rgba(255,255,255,.18)";
+    ctx.fillRect(x, y + 28 * scale, barWidth, 18 * scale);
+
+    const fillWidth = barWidth * percent;
+    ctx.fillStyle = percent > .4 ? "#2cff6d" : "#ff4b4b";
+    ctx.fillRect(x, y + 28 * scale, fillWidth, 18 * scale);
+
+    ctx.strokeStyle = "rgba(255,255,255,.7)";
+    ctx.strokeRect(x, y + 28 * scale, barWidth, 18 * scale);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `bold ${14 * scale}px Arial`;
+    ctx.fillText(`${Math.max(0, Math.round(GAME.bossInfection))}%`, canvas.width / 2, y + 30 * scale + 1);
+
+    ctx.restore();
 
 }
 
@@ -87,8 +134,9 @@ function drawTopBar(ctx, portrait){
     );
 
     ctx.textAlign="center";
+    const levelText = GAME.bossStage ? "BOSS • H" + Math.max(0, GAME.bossHitsNeeded - GAME.bossHits) : "L"+GAME.level+" • W"+GAME.wave;
     ctx.fillText(
-        "L"+GAME.level+" • W"+GAME.wave,
+        levelText,
         canvas.width/2,
         barHeight/2
     );
@@ -295,21 +343,24 @@ function showGameOver(ctx){
     ctx.fillRect(0,0,canvas.width,canvas.height);
 
     const win=GAME.result==="WIN";
+    const bossVictory = GAME.bossStage === false && GAME.bossInfection <= 0 && win;
 
     ctx.textAlign="center";
     ctx.textBaseline="middle";
     ctx.fillStyle="#fff";
 
     ctx.font=`bold ${56*scale}px Arial`;
-    ctx.fillText(win?"LEVEL ZAVRŠEN!":"GAME OVER",canvas.width/2,canvas.height/2-90*scale);
+    ctx.fillText(bossVictory?"POBJEDIO SI BOSSA!":(win?"LEVEL ZAVRŠEN!":"GAME OVER"),canvas.width/2,canvas.height/2-90*scale);
 
     ctx.font=`${26*scale}px Arial`;
 
-    if(win && GAME.level<5){
+    if(win && GAME.level<5 && !bossVictory){
         ctx.fillText(`Jesi li spreman za LEVEL ${GAME.level+1}?`,canvas.width/2,canvas.height/2-20*scale);
         ctx.fillText("Klikni bilo gdje za nastavak",canvas.width/2,canvas.height/2+25*scale);
-    }else if(win){
+    }else if(win && !bossVictory){
         ctx.fillText("Čestitamo! Završio si igru!",canvas.width/2,canvas.height/2);
+    }else if(bossVictory){
+        ctx.fillText("Klikni bilo gdje za nastavak",canvas.width/2,canvas.height/2);
     }else{
         ctx.fillText("Virus je pobijedio!",canvas.width/2,canvas.height/2);
         ctx.fillText("Klikni za novu igru",canvas.width/2,canvas.height/2+40*scale);

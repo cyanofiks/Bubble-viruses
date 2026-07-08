@@ -283,12 +283,14 @@ function playBossIntro(){
 
 function playBossWarning(){
     playTone(520, .08, "triangle", .8);
+    setTimeout(()=>playTone(640, .06, "sawtooth", .7), 70);
 }
 
 function playBossDefeated(){
     playTone(660, .08, "triangle", .9);
     setTimeout(()=>playTone(840, .12, "triangle", .9), 90);
     setTimeout(()=>playTone(1040, .18, "triangle", .9), 180);
+    setTimeout(()=>playTone(1320, .24, "sine", .85), 260);
 }
 
 let musicLoop = null;

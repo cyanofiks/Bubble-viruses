@@ -126,7 +126,14 @@ function gameLoop(timestamp) {
 
     elapsedTime += deltaTime;
 
-    update(deltaTime);
+    const timeScale =
+        typeof EFFECTS !== "undefined"
+            ? (EFFECTS.slowMotion || 1)
+            : 1;
+
+    const frameDt = deltaTime * timeScale;
+
+    update(frameDt);
 
     draw();
 
@@ -191,9 +198,42 @@ const GAME = {
     result: "",
 
     level:1,
-    transition:false
+    transition:false,
+    bossStage:false,
+    bossInfection:100,
+    bossHits:0,
+    bossHitsNeeded:5,
+    bossMessage:""
 
 };
+
+function startBossStage(){
+    GAME.bossStage = true;
+    GAME.bossInfection = 100;
+    GAME.bossHits = 0;
+    GAME.bossHitsNeeded = 5;
+    GAME.paused = false;
+    GAME.result = "";
+    GAME.wave = 1;
+    GAME.bossMessage = "Surround the boss with protected bubbles";
+
+    if(typeof clearEffects === "function") clearEffects();
+    if(typeof createBoard === "function") createBoard(gameWidth, gameHeight);
+    if(typeof clearViruses === "function") clearViruses();
+    if(typeof refillEnergy === "function") refillEnergy();
+
+    if(typeof VIRUS !== "undefined"){
+        VIRUS.started = true;
+        VIRUS.timer = 0;
+        VIRUS.bossActive = false;
+        VIRUS.bossSpreadTimer = 0;
+        VIRUS.bossToxicTimer = 0;
+        VIRUS.bossTargets = [];
+        VIRUS.spreadInterval = 2.5;
+    }
+
+    if(typeof setupBossLevelIfNeeded === "function") setupBossLevelIfNeeded();
+}
 
 // --------------------------------------------------
 // Start
@@ -207,16 +247,27 @@ window.addEventListener("load", () => {
 
 });
 
+window.addEventListener("keydown", (e) => {
+    if (e.key === "b" || e.key === "B") {
+        GAME.level = 5;
+        GAME.bossStage = true;
+        GAME.bossHits = 0;
+        GAME.paused = false;
+        GAME.result = "";
+        GAME.wave = 1;
+        if (typeof startBossStage === "function") {
+            startBossStage();
+        }
+    }
+});
 
 canvas.addEventListener("pointerdown",()=>{
  if(!GAME.paused) return;
  if(GAME.result==="WIN" && GAME.level<12){
     GAME.level++;
-    if(GAME.level===6 || GAME.level===11){
-        VIRUS.spreadInterval=999;
-    }else{
-        VIRUS.spreadInterval=Math.max(1.5,2.5-(GAME.level-1)*0.2);
-    }
+    GAME.bossStage=false;
+    GAME.bossHits=0;
+    VIRUS.spreadInterval=Math.max(1.2,2.5-(GAME.level-1)*0.2);
     GAME.score+=500;
     GAME.wave=1;
     GAME.paused=false;
@@ -224,7 +275,7 @@ canvas.addEventListener("pointerdown",()=>{
     if(typeof createBoard==="function") createBoard(gameWidth,gameHeight);
     if(typeof clearViruses==="function") clearViruses();
     if(typeof refillEnergy==="function") refillEnergy();
-    if(typeof VIRUS!="undefined"){VIRUS.started=false;VIRUS.timer=0;VIRUS.bossActive=false;VIRUS.bossTimer=0;VIRUS.bossProtectCount=0;}
+    if(typeof VIRUS!="undefined"){VIRUS.started=false;VIRUS.timer=0;VIRUS.bossActive=false;VIRUS.bossTimer=0;VIRUS.bossProtectCount=0;VIRUS.bossPhase=0;}
  }else{
     location.reload();
  }

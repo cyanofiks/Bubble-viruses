@@ -115,21 +115,17 @@ function protectBrush(){
 
     if(!bubble) return;
 
-    if(bubble.state === "boss" && bubble.bossVulnerable){
-        if(typeof defeatBoss === "function") defeatBoss(bubble);
-        return;
-    }
+    if(bubble.state === "boss") return;
 
-    if(bubble.bossTarget){
-        if(typeof handleBossProtection === "function") handleBossProtection(bubble);
-        return;
-    }
+    if(GAME.bossStage && !bubble.bossTarget) return;
 
     if(bubble.state !== "normal") return;
 
     bubble.state = "protected";
 
     bubble.scale = 1.25;
+    bubble.bossTarget = false;
+    bubble.highlight = 1;
 
     GAME.protected = getProtectedCount();
 
@@ -143,6 +139,10 @@ function protectBrush(){
 
         playShield();
 
+    }
+
+    if(GAME.bossStage && typeof checkBossHealing === "function"){
+        checkBossHealing();
     }
 
 }

@@ -9,7 +9,11 @@ const EFFECTS = {
 
     screenShake: 0,
 
-    flash: 0
+    flash: 0,
+
+    flashColor: "#ffffff",
+
+    slowMotion: 1
 
 };
 
@@ -103,6 +107,15 @@ function updateEffects(dt){
 
     }
 
+    if(EFFECTS.slowMotion<1){
+
+        EFFECTS.slowMotion += (1 - EFFECTS.slowMotion) * dt * 0.55;
+
+        if(EFFECTS.slowMotion>0.999)
+            EFFECTS.slowMotion=1;
+
+    }
+
 }
 
 // ----------------------------------------------------
@@ -140,7 +153,7 @@ function drawEffects(ctx){
         ctx.globalAlpha=
             EFFECTS.flash*.4;
 
-        ctx.fillStyle="#ffffff";
+        ctx.fillStyle=EFFECTS.flashColor || "#ffffff";
 
         ctx.fillRect(
 
@@ -161,9 +174,9 @@ function drawEffects(ctx){
 
 // ----------------------------------------------------
 
-function popEffect(x,y,color="#ffffff"){
+function popEffect(x,y,color="#ffffff", amount=10){
 
-    for(let i=0;i<10;i++){
+    for(let i=0;i<amount;i++){
 
         EFFECTS.particles.push(
 
@@ -233,9 +246,10 @@ function deadEffect(x,y){
 
 // ----------------------------------------------------
 
-function flashScreen(){
+function flashScreen(color="#ffffff"){
 
     EFFECTS.flash=1;
+    EFFECTS.flashColor=color;
 
 }
 
@@ -256,7 +270,9 @@ function clearEffects(){
     EFFECTS.particles=[];
 
     EFFECTS.flash=0;
+    EFFECTS.flashColor="#ffffff";
 
     EFFECTS.screenShake=0;
+    EFFECTS.slowMotion=1;
 
 }

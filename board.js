@@ -40,13 +40,27 @@ class Bubble {
 
         this.bossTarget = false;
 
+        this.bossScale = 1.7;
+
+        this.cured = false;
+
     }
 
     update(dt, time) {
 
         this.timer += dt;
 
-        this.scale += (1 - this.scale) * 0.15;
+        if(this.state === "boss"){
+
+            const breath = 0.95 + Math.sin(this.timer * 1.2 + this.floatOffset) * 0.05;
+            const targetScale = (this.bossScale || 1.7) * breath;
+            this.scale += (targetScale - this.scale) * 0.12;
+
+        }else{
+
+            this.scale += (1 - this.scale) * 0.15;
+
+        }
 
         this.highlight += dt;
 
@@ -179,31 +193,64 @@ const yy = this.renderY;
 
         if (this.state === "boss") {
 
-            ctx.strokeStyle = this.bossVulnerable ? "#fff7a8" : "rgba(255,255,255,.7)";
-            ctx.lineWidth = this.bossVulnerable ? 3 : 2;
+            const glow = GAME.bossInfection < 40 ? "#ff4b4b" : GAME.bossInfection < 70 ? "#ff8a00" : "#11ff7b";
+            const pulse = 1 + Math.sin(this.timer * 2.2 + this.floatOffset) * 0.04;
 
             ctx.beginPath();
             ctx.arc(
                 this.x,
                 yy,
-                this.radius * (this.scale + .12),
+                this.radius * (this.scale + .18) * pulse,
                 0,
                 Math.PI * 2
             );
+            ctx.strokeStyle = `rgba(255,255,255,.35)`;
+            ctx.lineWidth = 2;
             ctx.stroke();
 
-            ctx.fillStyle = this.bossVulnerable ? "#ff8f00" : "#900000";
+            const g2 = ctx.createRadialGradient(
+                this.x - this.radius * .2,
+                yy - this.radius * .2,
+                this.radius * .15,
+                this.x,
+                yy,
+                this.radius * 1.6
+            );
+            g2.addColorStop(0, "rgba(255,255,255,.25)");
+            g2.addColorStop(1, "rgba(0,0,0,0)");
 
-            ctx.font = `${this.radius * .8}px Arial`;
+            ctx.beginPath();
+            ctx.fillStyle = g2;
+            ctx.arc(this.x, yy, this.radius * 1.6, 0, Math.PI * 2);
+            ctx.fill();
 
+            ctx.fillStyle = this.cured ? "#ffffff" : "#800000";
+            ctx.font = `${this.radius * .9}px Arial`;
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
+            ctx.fillText("☠", this.x, yy + 1);
 
-            ctx.fillText(
-                "☠",
-                this.x,
-                yy + 1
-            );
+            ctx.beginPath();
+            ctx.arc(this.x, yy, this.radius * 1.05 * pulse, 0, Math.PI * 2);
+            ctx.strokeStyle = glow;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+        }
+
+        if (this.bossTarget && this.state === "normal") {
+
+            ctx.beginPath();
+            ctx.arc(this.x, yy, this.radius * 1.1, 0, Math.PI * 2);
+            ctx.strokeStyle = "rgba(255, 230, 80, 0.95)";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = "rgba(255, 230, 80, 0.9)";
+            ctx.font = `${Math.max(10, this.radius * 0.45)}px Arial`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("✚", this.x, yy + 1);
 
         }
 
