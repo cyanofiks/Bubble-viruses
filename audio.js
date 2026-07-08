@@ -242,6 +242,8 @@ function playWave(){
 
 function playGameOver(){
 
+    stopBackgroundMusic();
+
     playTone(
         260,
         .20,
@@ -273,6 +275,43 @@ function playGameOver(){
 
 }
 
+function playBossIntro(){
+    playTone(220, .16, "square", .7);
+    setTimeout(()=>playTone(280, .16, "triangle", .7), 140);
+    setTimeout(()=>playTone(360, .24, "sawtooth", .8), 280);
+}
+
+function playBossWarning(){
+    playTone(520, .08, "triangle", .8);
+}
+
+function playBossDefeated(){
+    playTone(660, .08, "triangle", .9);
+    setTimeout(()=>playTone(840, .12, "triangle", .9), 90);
+    setTimeout(()=>playTone(1040, .18, "triangle", .9), 180);
+}
+
+let musicLoop = null;
+let musicStep = 0;
+
+function startBackgroundMusic(){
+    if(musicLoop || !AUDIO.enabled) return;
+
+    musicLoop = setInterval(()=>{
+        const steps = [220, 260, 330, 390];
+        const freq = steps[musicStep % steps.length];
+        playTone(freq, .16, "square", .18);
+        musicStep++;
+    }, 220);
+}
+
+function stopBackgroundMusic(){
+    if(musicLoop){
+        clearInterval(musicLoop);
+        musicLoop = null;
+    }
+}
+
 // ----------------------------------------------------
 // CLICK
 // ----------------------------------------------------
@@ -284,6 +323,7 @@ window.addEventListener(
     ()=>{
 
         resumeAudio();
+        startBackgroundMusic();
 
     },
 

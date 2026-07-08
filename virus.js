@@ -14,7 +14,15 @@ const VIRUS = {
 
     viruses: [],
 
-    started: false
+    started: false,
+
+    bossActive: false,
+
+    bossTimer: 0,
+
+    bossProtectCount: 0,
+
+    bossPhase: 0
 
 };
 
@@ -26,6 +34,15 @@ function updateVirus(dt){
 
     VIRUS.waveTimer += dt;
 
+    if(VIRUS.bossActive){
+        VIRUS.bossTimer += dt;
+
+        if(VIRUS.bossTimer > 1.2){
+            VIRUS.bossTimer = 0;
+            updateBossPattern();
+        }
+    }
+
     if(!VIRUS.started){
 
         for(let i=0;i<3;i++) spawnRandomVirus();
@@ -34,7 +51,7 @@ function updateVirus(dt){
 
     }
 
-    if(VIRUS.timer >= VIRUS.spreadInterval){
+    if(!VIRUS.bossActive && VIRUS.timer >= VIRUS.spreadInterval){
 
         VIRUS.timer = 0;
 
@@ -70,9 +87,98 @@ function spawnRandomVirus(){
 
 }
 
+function setupBossLevelIfNeeded(){
+    if(GAME.level===6 || GAME.level===11){
+        startBossFight();
+    }
+}
+
+function startBossFight(){
+    VIRUS.bossActive = true;
+    VIRUS.bossTimer = 0;
+    VIRUS.bossProtectCount = 0;
+    VIRUS.bossPhase = 0;
+
+    for(const bubble of gameBoard.bubbles){
+        bubble.state = "normal";
+        bubble.scale = 1;
+        bubble.boss = false;
+        bubble.bossVulnerable = false;
+        bubble.bossTarget = false;
+    }
+
+    const target = gameBoard.bubbles[Math.floor(gameBoard.bubbles.length / 2)];
+    if(target){
+        target.state = "boss";
+        target.scale = 1.35;
+        target.boss = true;
+        target.bossVulnerable = false;
+        target.bossTarget = false;
+    }
+
+    for(let i=0;i<4;i++) spawnRandomVirus();
+
+    if(typeof playBossIntro === "function") playBossIntro();
+}
+
+function updateBossPattern(){
+    if(!VIRUS.bossActive) return;
+
+    const bossBubble = gameBoard.bubbles.find(b => b.state === "boss");
+    if(!bossBubble) return;
+
+    VIRUS.bossPhase = (VIRUS.bossPhase + 1) % 3;
+
+    for(const bubble of gameBoard.bubbles){
+        if(bubble.state === "normal"){
+            bubble.bossTarget = VIRUS.bossPhase === 1 && Math.random() < 0.35;
+            if(bubble.bossTarget){
+                bubble.scale = 1.08;
+            }
+        }
+    }
+
+    bossBubble.bossVulnerable = VIRUS.bossPhase === 2;
+    bossBubble.scale = bossBubble.bossVulnerable ? 1.45 : 1.35;
+}
+
+function handleBossProtection(bubble){
+    if(!VIRUS.bossActive) return;
+
+    if(bubble.state === "normal"){
+        bubble.state = "protected";
+        bubble.bossTarget = false;
+        bubble.scale = 1.1;
+        VIRUS.bossProtectCount++;
+        if(VIRUS.bossProtectCount >= 3){
+            const bossBubble = gameBoard.bubbles.find(b => b.state === "boss");
+            if(bossBubble){
+                bossBubble.bossVulnerable = true;
+                bossBubble.scale = 1.5;
+                if(typeof playBossWarning === "function") playBossWarning();
+            }
+        }
+    }
+}
+
+function defeatBoss(bubble){
+    if(!VIRUS.bossActive) return;
+
+    if(bubble.state === "boss"){
+        bubble.state = "dead";
+        bubble.scale = 1;
+        VIRUS.bossActive = false;
+        GAME.score += 1000;
+        GAME.result = "WIN";
+        GAME.paused = true;
+        if(typeof playBossDefeated === "function") playBossDefeated();
+    }
+}
+
 // --------------------------------------------------------
 
 function spreadViruses(){
+    if(VIRUS.bossActive) return;
 
     const viruses = getVirusBubbles();
 

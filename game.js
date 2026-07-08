@@ -210,9 +210,13 @@ window.addEventListener("load", () => {
 
 canvas.addEventListener("pointerdown",()=>{
  if(!GAME.paused) return;
- if(GAME.result==="WIN" && GAME.level<5){
+ if(GAME.result==="WIN" && GAME.level<12){
     GAME.level++;
-    VIRUS.spreadInterval=Math.max(1.5,2.5-(GAME.level-1)*0.2);
+    if(GAME.level===6 || GAME.level===11){
+        VIRUS.spreadInterval=999;
+    }else{
+        VIRUS.spreadInterval=Math.max(1.5,2.5-(GAME.level-1)*0.2);
+    }
     GAME.score+=500;
     GAME.wave=1;
     GAME.paused=false;
@@ -220,7 +224,7 @@ canvas.addEventListener("pointerdown",()=>{
     if(typeof createBoard==="function") createBoard(gameWidth,gameHeight);
     if(typeof clearViruses==="function") clearViruses();
     if(typeof refillEnergy==="function") refillEnergy();
-    if(typeof VIRUS!=="undefined"){VIRUS.started=false;VIRUS.timer=0;}
+    if(typeof VIRUS!="undefined"){VIRUS.started=false;VIRUS.timer=0;VIRUS.bossActive=false;VIRUS.bossTimer=0;VIRUS.bossProtectCount=0;}
  }else{
     location.reload();
  }

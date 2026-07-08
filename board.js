@@ -34,6 +34,12 @@ class Bubble {
 
         this.protectedUntil = 0;
 
+        this.boss = false;
+
+        this.bossVulnerable = false;
+
+        this.bossTarget = false;
+
     }
 
     update(dt, time) {
@@ -170,6 +176,36 @@ const yy = this.renderY;
         );
 
         ctx.fill();
+
+        if (this.state === "boss") {
+
+            ctx.strokeStyle = this.bossVulnerable ? "#fff7a8" : "rgba(255,255,255,.7)";
+            ctx.lineWidth = this.bossVulnerable ? 3 : 2;
+
+            ctx.beginPath();
+            ctx.arc(
+                this.x,
+                yy,
+                this.radius * (this.scale + .12),
+                0,
+                Math.PI * 2
+            );
+            ctx.stroke();
+
+            ctx.fillStyle = this.bossVulnerable ? "#ff8f00" : "#900000";
+
+            ctx.font = `${this.radius * .8}px Arial`;
+
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+
+            ctx.fillText(
+                "☠",
+                this.x,
+                yy + 1
+            );
+
+        }
 
         if (this.state === "virus") {
 
@@ -488,6 +524,10 @@ function createBoard(){
         gameWidth,
         gameHeight
     );
+
+    if (typeof setupBossLevelIfNeeded === "function") {
+        setupBossLevelIfNeeded();
+    }
 
 }
 

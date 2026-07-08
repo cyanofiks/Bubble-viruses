@@ -115,6 +115,16 @@ function protectBrush(){
 
     if(!bubble) return;
 
+    if(bubble.state === "boss" && bubble.bossVulnerable){
+        if(typeof defeatBoss === "function") defeatBoss(bubble);
+        return;
+    }
+
+    if(bubble.bossTarget){
+        if(typeof handleBossProtection === "function") handleBossProtection(bubble);
+        return;
+    }
+
     if(bubble.state !== "normal") return;
 
     bubble.state = "protected";
